@@ -21,7 +21,7 @@ function choose(id: string) {
 
 <template>
   <main>
-    <SectionHead :title="meta.modules[3]" hint="检查输入快照和演算结论，签发并导出交接凭证。" />
+    <SectionHead :title="meta.modules[4]" hint="检查输入快照和演算结论，签发并导出交接凭证。" />
     <div v-if="run" class="work-grid">
       <div class="result-stack">
         <section class="panel"><h2>演算历史</h2><div class="run-list">

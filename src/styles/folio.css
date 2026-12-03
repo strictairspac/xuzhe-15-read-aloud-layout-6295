@@ -1,0 +1,32 @@
+.rule-note { font-size: 13px; margin: 12px 0 0; }
+.notice { margin: 12px 0 0; font-size: 14px; color: var(--good); }
+.folio-panel { min-width: 0; }
+.folio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; margin-top: 18px; }
+.folio-page {
+  border: 1px solid var(--line); background: var(--bg);
+  padding: 16px 15px 18px; display: flex; flex-direction: column; min-height: 320px;
+  break-inside: avoid; position: relative;
+}
+.folio-page.issued { border: 2px solid var(--accent); }
+.folio-page[data-anchor="true"] { outline: 3px solid var(--warn); outline-offset: 2px; }
+.folio-page.spacer { border-style: dashed; background: var(--panel); min-height: 180px; }
+.folio-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.folio-no { font: 600 14px var(--code); color: var(--fg); }
+.issue-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.issue-toggle input { accent-color: var(--accent); }
+.folio-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 15px; line-height: 1.55; }
+.folio-lines li { display: flex; align-items: baseline; gap: 4px; min-height: 1.4em; }
+.folio-lines li.blank { min-height: 2.1em; }
+.breath { color: var(--accent); font-style: normal; font-family: var(--code); font-size: 13px; }
+.blank-slot { color: var(--muted); font-size: 13px; border: 1px dashed var(--line); padding: 3px 8px; width: 100%; text-align: center; border-radius: 2px; }
+.spacer-note { font-size: 13px; margin: auto 0; text-align: center; }
+
+@media print {
+  .masthead, .folio-panel ~ *, .work-grid > .panel:first-child, .issue-toggle, .actions { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .work-grid { display: block; }
+  .folio-panel { border: 0; padding: 0; }
+  .folio-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .folio-page { min-height: auto; border-color: #999; }
+  .folio-page.issued { border-color: #000; }
+}

@@ -3,10 +3,11 @@ import { controls } from '../domain/controls'
 import { readState, writeState } from './storage'
 import { createSnapshot } from './snapshots'
 import { validateFields } from './validation'
-import type { Item, Parameters, Role, State } from './types'
+import { typeset } from '../domain/typesetting'
+import type { Item, Parameters, Role, State, TypesetEdition } from './types'
 
 export function createWorkspace() {
-  let current: State = readState() ?? { items: structuredClone(seedRecords), runs: [], handoffs: [], role: 'operator' }
+  let current: State = readState() ?? { items: structuredClone(seedRecords), runs: [], handoffs: [], editions: [], role: 'operator' }
   const observers = new Set<() => void>()
 
   function commit(next: State) {
@@ -58,6 +59,30 @@ export function createWorkspace() {
       if (current.handoffs.some(handoff => handoff.runId === runId)) return '这份记录已签发。'
       const handoffs = [{ runId, at: new Date().toISOString(), note: note.trim() }, ...current.handoffs]
       return commit({ ...current, handoffs })
+    },
+    layout(parameters: Parameters) {
+      if (current.role === 'reader') return { error: '访客仅可查看已有结论。' }
+      const items = current.items
+      const fieldError = validateFields([controls[0]], parameters)
+      if (fieldError) return { error: fieldError }
+      const base = current.editions[0] ?? null
+      const outcome = typeset(items, parameters, base)
+      if (!outcome.ok) return { error: outcome.reason, anchorPage: outcome.anchorPage }
+      if (outcome.reused) return { error: '', reused: true, edition: outcome.edition }
+      const editions: TypesetEdition[] = [outcome.edition, ...current.editions]
+      const error = commit({ ...current, editions })
+      return { error, edition: outcome.edition }
+    },
+    markIssued(editionId: string, page: number, issued: boolean) {
+      if (current.role !== 'reviewer') return '只有复核员能圈定已发页。'
+      const target = current.editions.find(edition => edition.id === editionId)
+      if (!target) return '这个排印版本已经不存在。'
+      if (!target.pages.some(sheet => sheet.page === page)) return '这一页不在当前版本中。'
+      const issuedPageNumbers = issued
+        ? [...new Set([...target.issuedPageNumbers, page])].sort((a, b) => a - b)
+        : target.issuedPageNumbers.filter(value => value !== page)
+      const editions = current.editions.map(edition => edition.id === editionId ? { ...edition, issuedPageNumbers } : edition)
+      return commit({ ...current, editions })
     },
   }
 }

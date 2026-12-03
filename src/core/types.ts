@@ -13,4 +13,21 @@ export type Parameters = Record<string, InputValue>
 export type Role = 'operator' | 'reviewer' | 'reader'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+export type TypesetLine = { itemId: string; itemName: string; text: string; blank: boolean; breath: boolean; fingerprint: string }
+export type TypesetPage = { page: number; lines: TypesetLine[]; spacer: boolean }
+export type TypesetEdition = {
+  id: string
+  at: string
+  width: number
+  baseId: string | null
+  digest: string
+  inputs: string[]
+  pages: TypesetPage[]
+  issuedPageNumbers: number[]
+}
+export type TypesetOutcome =
+  | { ok: true; edition: TypesetEdition; reused: boolean }
+  | { ok: false; code: 'frozen-conflict' | 'does-not-fit'; reason: string; anchorPage?: number }
+
+export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; editions: TypesetEdition[]; role: Role }
